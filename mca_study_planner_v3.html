@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MCA Study Plan — KGEC 2026</title>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0d12;font-family:'Courier New',monospace}
+  ::-webkit-scrollbar{width:5px}
+  ::-webkit-scrollbar-track{background:#111520}
+  ::-webkit-scrollbar-thumb{background:#1e2d3d;border-radius:3px}
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+/* ── CONFIRMED YouTube playlist/video links ─────────────────────────────
+   Gate Smashers Hindi (verified from PlayBoard + search results):
+   - DM:   PLxCzCOWd7aiH2wwES9vPWsEL6ipTaUSl3
+   - DBMS: PLxCzCOWd7aiFAN6I8CuViBuCdJgiOkT2Y
+   - COA:  PLG9aCp4uE-s3WzvFW1nI-7hHWNC8s2RdI
+   Neso Academy English (verified):
+   - DBMS: PLBlnK6fEyqRi_CUQ-FXxgEnhbvwYfQIug
+   CodeWithHarry Hindi (verified): PLu0W_9lII9agwh1XjRt242xIpHhPT2llg
+──────────────────────────────────────────────────────────────────────── */
+const VID={
+  dm_gs:    {url:"https://www.youtube.com/playlist?list=PLxCzCOWd7aiH2wwES9vPWsEL6ipTaUSl3", ch:"Gate Smashers", lang:"Hindi 🇮🇳"},
+  db_gs:    {url:"https://www.youtube.com/playlist?list=PLxCzCOWd7aiFAN6I8CuViBuCdJgiOkT2Y", ch:"Gate Smashers", lang:"Hindi 🇮🇳"},
+  db_neso:  {url:"https://www.youtube.com/playlist?list=PLBlnK6fEyqRi_CUQ-FXxgEnhbvwYfQIug", ch:"Neso Academy", lang:"English 🇬🇧"},
+  coa_gs:   {url:"https://www.youtube.com/playlist?list=PLG9aCp4uE-s3WzvFW1nI-7hHWNC8s2RdI", ch:"Gate Smashers", lang:"Hindi 🇮🇳"},
+  coa_neso: {url:"https://www.youtube.com/playlist?list=PLBlnK6fEyqRhpPeQBUHYT5GKMBR5tmr5X", ch:"Neso Academy", lang:"English 🇬🇧"},
+  py_cwh:   {url:"https://www.youtube.com/playlist?list=PLu0W_9lII9agwh1XjRt242xIpHhPT2llg", ch:"CodeWithHarry", lang:"Hindi 🇮🇳"},
+  py_apna:  {url:"https://www.youtube.com/playlist?list=PLfqMhTWNBTe3LtFWcvwpqTkddgkPGExCC", ch:"Apna College", lang:"Hindi 🇮🇳"},
+  py_numpy: {url:"https://www.youtube.com/watch?v=QUT1VHiLmmI", ch:"freeCodeCamp", lang:"English 🇬🇧"},
+  evs_gs:   {url:"https://www.youtube.com/results?search_query=environmental+studies+engineering+hindi+pollution+ecosystem", ch:"Search Result", lang:"Hindi 🇮🇳"},
+  soft_yt:  {url:"https://www.youtube.com/results?search_query=soft+skills+communication+hindi+interpersonal+skills+MBA", ch:"Search Result", lang:"Hindi 🇮🇳"},
+};
+
+const S={
+  dm:    {label:"Discrete Maths",short:"DM",color:"#c084fc",bg:"rgba(192,132,252,0.10)",border:"rgba(192,132,252,0.28)"},
+  python:{label:"Python Theory", short:"PY",color:"#4ade80",bg:"rgba(74,222,128,0.10)", border:"rgba(74,222,128,0.28)"},
+  dbms:  {label:"DBMS Theory",   short:"DB",color:"#60a5fa",bg:"rgba(96,165,250,0.10)",  border:"rgba(96,165,250,0.28)"},
+  pylab: {label:"Python Lab",    short:"PL",color:"#86efac",bg:"rgba(134,239,172,0.10)",border:"rgba(134,239,172,0.28)"},
+  dblab: {label:"DBMS Lab",      short:"DL",color:"#93c5fd",bg:"rgba(147,197,253,0.10)",border:"rgba(147,197,253,0.28)"},
+  coa:   {label:"COA",           short:"CO",color:"#fb923c",bg:"rgba(251,146,60,0.10)",  border:"rgba(251,146,60,0.28)"},
+  evs:   {label:"EVS",           short:"EV",color:"#2dd4bf",bg:"rgba(45,212,191,0.10)",  border:"rgba(45,212,191,0.28)"},
+  soft:  {label:"Soft Skills",   short:"SS",color:"#f472b6",bg:"rgba(244,114,182,0.10)",border:"rgba(244,114,182,0.28)"},
+  rev:   {label:"Revision",      short:"RV",color:"#fbbf24",bg:"rgba(251,191,36,0.10)",  border:"rgba(251,191,36,0.28)"},
+};
+
+const COL_SCH={
+  Monday:   ["10:30 Soft Skills (SPM)","2:20 DBMS (SSD) ★","3:10 Python (PG)","4:00 DBMS (SSD) ★"],
+  Tuesday:  ["10:30 Python (PG)","12:10 Disc.Maths (MS)","1:50 Disc.Maths (MS)","3:10 COA (IB,AN)","4:50 Disc.Maths (MS)"],
+  Wednesday:["10:30 Python (PG)","2:20 Soft Skills (AR) — ends ~3:10"],
+  Thursday: ["10:30 DBMS (SSD) ★","12:10 COA (AN)","1:50–5:40 Python Lab Room 208 (SS,PG)"],
+  Friday:   ["10:30–1:00 DBMS Lab Room 208 (SSD,SS) ★","2:20 COA (IB)","3:10 Disc.Maths (MS)"],
+};
+
+const PM={
+  1:{label:"Phase 1",desc:"DM + Python + DBMS",   color:"#c084fc",days:"Days 1–15",range:"Feb 15–Mar 1"},
+  2:{label:"Phase 2",desc:"Labs Intensive",        color:"#4ade80",days:"Days 16–19",range:"Mar 2–5"},
+  3:{label:"Phase 3",desc:"COA + EVS + Soft Skills",color:"#fb923c",days:"Days 20–25",range:"Mar 6–11"},
+  4:{label:"Revision",desc:"Full Subject Revision",color:"#fbbf24",days:"Days 26–27",range:"Mar 12–13"},
+};
+
+/* ── PLAN DATA ─────────────────────────────────────────────────────────────
+   Each slot has: time, label, subject, hours, topics[], videos[]
+   topics = array of strings
+   videos = [{key, label, start, dur}]  (key -> VID lookup)
+─────────────────────────────────────────────────────────────────────────── */
+const PLAN=[
+// ╔══════════════ PHASE 1 ═══════════════╗
+{day:1,date:"Sun, Feb 15",dow:"Sunday",college:false,ssd:false,phase:1,subjects:["dm","python","dbms"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Morning",subject:"dm",hours:3,
+   topics:["Unit 1 – Propositions, truth tables, all logical connectives: ∧ ∨ ¬ → ↔","Propositional equivalences, tautologies, contradictions, De Morgan's laws","Predicates & quantifiers: ∀ (for all), ∃ (there exists), nested quantifiers","Rules of inference: Modus Ponens, Modus Tollens, Hypothetical Syllogism","Unit 2 – Mathematical Induction: base case + inductive step structure","Division Algorithm, GCD via Euclid's Algorithm, Prime numbers, FTA"],
+   videos:[{key:"dm_gs",label:"DM L1-8: Logic, Propositions, Quantifiers",start:"Lec 1-8",dur:"~2.5h"}]},
+  {time:"11 AM–2 PM",label:"Midday",subject:"python",hours:3,
+   topics:["Unit 1 – History of computers, CPU, ALU, CU, Primary vs Secondary memory","I/O devices, Assembly language vs High-level, Compiler vs Assembler","Number systems: Decimal↔Binary↔Octal↔Hex — 10 conversion exercises","Signed/unsigned numbers: 1's complement and 2's complement + arithmetic","Packed/Unpacked BCD, ASCII (A=65, a=97, 0=48), IEEE-754 (16/32/64-bit)","Unit 2 – Flowchart symbols, algorithm writing, pseudocode — 3 worked examples"],
+   videos:[{key:"py_cwh",label:"CWH Python: Ch1 – Computer Fundamentals & Intro",start:"Ch 1-3",dur:"~2h"}]},
+  {time:"3–5 PM",label:"Afternoon",subject:"dbms",hours:2,
+   topics:["DBMS vs File-based system — 6 advantages (redundancy, integrity, security…)","Three-level ANSI/SPARC Architecture: External / Conceptual / Internal","Physical vs Logical data independence — key exam concept","DBA roles, data dictionary, data files and indices"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: Intro, Architecture",start:"Lec 1-6",dur:"~1.5h"},{key:"db_neso",label:"Neso DBMS: Introduction",start:"Lec 1-5",dur:"~1h"}]}],
+ tip:"First free Sunday. DM logic: build truth tables for EVERY connective by hand. Number systems: convert 255 to binary, octal, hex then back. Don't skip IEEE-754 — it appears in COA too."},
+
+{day:2,date:"Mon, Feb 16",dow:"Monday",college:true,ssd:true,phase:1,subjects:["dm","dbms"],
+ ssdNote:"DBMS class 2:20–3:10 & 4:00–5:40 — SSD teaches today. Sit in front and take careful notes.",
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"dm",hours:3,
+   topics:["Unit 2 – Well-Ordering Principle, Strong Induction vs Weak Induction","Practice proof: 1+2+…+n = n(n+1)/2 using both types of induction","Unit 3 – Sets: operations ∪ ∩ − ×, Power set, Laws of sets (with proofs)","Cartesian products, ordered pairs, relations as subsets of A×B"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Induction & Set Theory",start:"Lec 9-16",dur:"~2h"}]},
+  {time:"6–10 PM",label:"After College (SSD)",subject:"dbms",hours:4,
+   topics:["Reinforce SSD's class — rewrite notes in your own words immediately","Relational Model: domains, tuples, attributes, relation schemas","Keys hierarchy: Super → Candidate → Primary → Foreign key","Relational Constraints: Domain, Key, Entity Integrity, Referential Integrity","ER Model: entity sets, attribute types (simple/composite/multi-valued/derived)","Cardinality (1:1, 1:N, M:N), total vs partial participation, weak entities","ER-to-Relational conversion rules for each relationship type"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: Relational Model, ER Model",start:"Lec 7-18",dur:"~3h"},{key:"db_neso",label:"Neso DBMS: ER Diagram + Keys",start:"Lec 6-14",dur:"~2h"}]}],
+ tip:"SSD teaches DBMS twice today. Your evening job: clean up notes and draw the ER-to-Relational conversion on paper from memory."},
+
+{day:3,date:"Tue, Feb 17",dow:"Tuesday",college:true,ssd:false,phase:1,subjects:["python","dm"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"python",hours:3,
+   topics:["Unit 3 – Variables, expressions, operators (arithmetic, relational, logical, bitwise)","Operator precedence & associativity table — memorise fully","Console I/O: input(), print() with f-strings and format()","Unit 4 – if / elif / else with nested conditions","while loop: init-condition-update pattern, 5 practice problems","for loop with range(): step, reverse, nested loops — print triangle patterns"],
+   videos:[{key:"py_cwh",label:"CWH Python: Variables, Operators, Control Flow",start:"Ch 3-6",dur:"~3h"}]},
+  {time:"6–10 PM",label:"After College",subject:"dm",hours:4,
+   topics:["Unit 3 – Binary relations: reflexive, symmetric, antisymmetric, transitive","Check properties using relation matrix (Warshall's idea intuitively)","Partial Ordering: Hasse diagrams — draw one for divisibility on {1,2,3,6,12}","Equivalence Relations: equivalence classes, partition of a set","Functions: injective (1-1), surjective (onto), bijective — formal proofs","Composite functions, inverse functions"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Relations, Functions, Hasse Diagrams",start:"Lec 17-26",dur:"~2.5h"}]}],
+ tip:"MS teaches DM in college today — use class time fully. In the evening: define a relation on {1,2,3,4} and verify all 4 properties. Draw the Hasse diagram for divisibility."},
+
+{day:4,date:"Wed, Feb 18",dow:"Wednesday",college:true,ssd:false,phase:1,subjects:["dbms","python"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"dbms",hours:3,
+   topics:["Unit 2 – Data anomalies: insertion, deletion, update anomalies with examples","Functional Dependencies: trivial vs non-trivial, Armstrong's Axioms","1NF: no repeating groups, atomic values — decompose an un-normalized table","2NF: eliminate partial dependencies — step-by-step on a real example"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: Normalization 1NF, 2NF",start:"Lec 19-25",dur:"~2h"},{key:"db_neso",label:"Neso DBMS: Normalization",start:"Lec 25-30",dur:"~1.5h"}]},
+  {time:"3:30–7:30 PM",label:"After College (bonus!)",subject:"python",hours:4,
+   topics:["Unit 4 – break, continue, pass in loops — exactly when each is used","Nested loops: patterns (square, triangle, diamond, number pyramid) — 5 programs","else clause in loops — often tested, rarely understood","Unit 5 – Strings: ALL methods (upper, lower, split, join, replace, find, strip, count)","List: append, pop, remove, sort, reverse, index, slicing, list comprehension","Tuples: immutability, packing/unpacking, tuple vs list — when to choose which"],
+   videos:[{key:"py_cwh",label:"CWH Python: Loops + Strings + Lists + Tuples",start:"Ch 6-10",dur:"~3.5h"}]}],
+ tip:"Wednesday ends 3:10 PM — bonus 4 hours! Write every loop pattern program by hand before typing. Loop programs appear in lab exams — muscle memory is your friend."},
+
+{day:5,date:"Thu, Feb 19",dow:"Thursday",college:true,ssd:true,phase:1,subjects:["dbms","pylab"],
+ ssdNote:"DBMS class 10:30–12:10 with SSD. Python Lab 1:50–5:40 in Room 208.",
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"dbms",hours:3,
+   topics:["Prep for SSD's class — quickly revise ER Model, Relational Model, Keys","Review Monday's DBMS notes — SSD may continue from there","3NF: eliminate transitive dependencies — decompose with examples","BCNF: when 3NF is not enough — find and fix BCNF violations"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: 3NF, BCNF",start:"Lec 26-32",dur:"~2h"}]},
+  {time:"6–10 PM",label:"After College",subject:"pylab",hours:4,
+   topics:["Python Lab was 1:50–5:40 today — reinforce by writing from memory:","Basic: calculator, temperature converter, number guessing game","Control flow: FizzBuzz, prime checker, multiplication table, Armstrong numbers","List: find max/min without built-in, reverse without reverse(), count frequency","String: palindrome check, count vowels, reverse words in sentence"],
+   videos:[{key:"py_cwh",label:"CWH Python: Practice Set Solutions",start:"Practice 1-5",dur:"~1.5h"},{key:"py_apna",label:"Apna College Python: Lab Programs",start:"Lab Series",dur:"~2h"}]}],
+ tip:"Thursday: DBMS with SSD in morning + 4-hr Python Lab in afternoon. In the evening, write the lab programs from memory. This is your fastest path to lab exam confidence."},
+
+{day:6,date:"Fri, Feb 20",dow:"Friday",college:true,ssd:true,phase:1,subjects:["dm","dbms"],
+ ssdNote:"DBMS Lab 10:30–1:00 with SSD in Room 208 — SQL practicals today. Come prepared!",
+ slots:[
+  {time:"7–10 AM",label:"Before College (SQL Prep)",subject:"dbms",hours:3,
+   topics:["SQL lab prep — mentally rehearse before entering Room 208:","CREATE TABLE with all 5 constraint types (PK, FK, UNIQUE, NOT NULL, CHECK)","INSERT, UPDATE with condition, DELETE with condition","SELECT with WHERE, ORDER BY, GROUP BY, HAVING","INNER JOIN and LEFT OUTER JOIN on a 2-table schema","Subquery: find students with max marks in each department"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: SQL DDL, DML, DQL",start:"Lec 46-58",dur:"~2.5h"}]},
+  {time:"3–7 PM",label:"After College",subject:"dm",hours:4,
+   topics:["Unit 3 – Countable vs uncountable sets, Cantor's diagonal argument (concept)","Fuzzy Sets: membership function μ(x), union, intersection, complement","Unit 4 – Counting: Sum rule, product rule — 10 practice problems","Principle of Inclusion-Exclusion: 2-set and 3-set versions with worked examples","Pigeonhole Principle: simple + generalized version (⌈n/k⌉)","nPr and nCr: derive formulas, don't just memorise"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Counting, PIE, Pigeonhole",start:"Lec 27-34",dur:"~2h"}]}],
+ tip:"DBMS Lab with SSD. Start with what you know, build up. After lab: write every SQL query from memory before sleeping."},
+
+{day:7,date:"Sat, Feb 21",dow:"Saturday",college:false,ssd:false,phase:1,subjects:["dm","python","dbms"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Morning",subject:"dm",hours:3,
+   topics:["Unit 4 – Permutations with repetition, circular permutations (n-1)!","Recurrence Relations: linear homogeneous — characteristic root method","Solve T(n)=T(n-1)+T(n-2) [Fibonacci], T(n)=2T(n-1)","Generating Functions: definition and basic application"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Permutations, Recurrence",start:"Lec 34-41",dur:"~2h"}]},
+  {time:"11 AM–2 PM",label:"Midday",subject:"python",hours:3,
+   topics:["Unit 5 – Dictionary: create, access, update; keys(), values(), items(), get()","Dictionary comprehension, nested dictionaries","Set: add, remove, union |, intersection &, difference -, symmetric difference ^","Collections – Selection Sort: step-by-step trace + Python code","Bubble Sort: trace + code with early-exit optimisation flag","Unit 6 – Built-in functions: len, range, zip, enumerate, map, filter, sorted"],
+   videos:[{key:"py_cwh",label:"CWH Python: Dict, Sets, Sorting",start:"Ch 10-13",dur:"~2.5h"}]},
+  {time:"3–5 PM",label:"Afternoon",subject:"dbms",hours:2,
+   topics:["Unit 2 – 4NF: multi-valued dependencies — definition and decomposition","5NF: join dependencies — conceptual understanding only","Lossless join decomposition vs dependency preservation","Unit 3 – File Organization: Heap, Sequential, Indexed-Sequential, Hashed"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: 4NF, 5NF, File Organization",start:"Lec 33-40",dur:"~1.5h"}]}],
+ tip:"Saturday free day — go deep on DM counting. Solve 15+ problems: how many 8-char passwords with ≥1 digit? Use Inclusion-Exclusion."},
+
+{day:8,date:"Sun, Feb 22",dow:"Sunday",college:false,ssd:false,phase:1,subjects:["dm","python","dbms"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Morning",subject:"dm",hours:3,
+   topics:["Unit 5 – Binary operations: closure, associativity, identity, inverse","Semigroups and Monoids: definitions + verify for (Z,+), (Z,×)","Groups: 4 axioms — verify each for specific structures","Abelian groups, cyclic groups (generator), subgroups","Permutation Groups: S3 with composition — write out multiplication table"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Groups, Semigroups, Monoids",start:"Lec 42-52",dur:"~2.5h"}]},
+  {time:"11 AM–2 PM",label:"Midday",subject:"python",hours:3,
+   topics:["Unit 6 – User-defined functions: def, return, local vs global scope (LEGB rule)","Default parameter values, *args, **kwargs","Recursive functions — write ALL THREE: factorial, Fibonacci, GCD","Trace factorial(4) call stack by hand on paper — draw each frame","Lambda functions: syntax and use with map/filter","Unit 7 – File management: open() modes r/w/a/rb/wb, context manager (with)"],
+   videos:[{key:"py_cwh",label:"CWH Python: Functions, Recursion, File Handling",start:"Ch 13-18",dur:"~3h"}]},
+  {time:"3–5 PM",label:"Afternoon",subject:"dbms",hours:2,
+   topics:["Unit 3 – B-tree index structure: why balanced, insertion concept","Multi-key and inverted file organization","Unit 4 – SQL DDL: CREATE TABLE, ALTER, DROP, TRUNCATE","All 5 constraint types in CREATE TABLE syntax from memory"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: SQL DDL + Constraints",start:"Lec 46-52",dur:"~2h"}]}],
+ tip:"Recursion: draw the call stack for factorial(4) on paper. See each frame push and pop. Once you visualise the stack, recursion permanently clicks."},
+
+{day:9,date:"Mon, Feb 23",dow:"Monday",college:true,ssd:true,phase:1,subjects:["dm","dbms"],
+ ssdNote:"DBMS class 2:20–3:10 & 4:00–5:40 with SSD — may cover SQL or Normalization.",
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"dm",hours:3,
+   topics:["Unit 5 – Normal Subgroups: left vs right cosets","Rings: commutative ring, ring with unity — examples: (Z,+,×), (Z_n)","Integral Domain (no zero divisors) and Fields","Boolean Algebra: Huntington's postulates, duality principle","Boolean functions: SOP (minterm expansion), POS (maxterm expansion)","DNF and CNF — how to derive each from a truth table"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Rings, Fields, Boolean Algebra",start:"Lec 53-62",dur:"~2.5h"}]},
+  {time:"6–10 PM",label:"After College (SSD)",subject:"dbms",hours:4,
+   topics:["Reinforce SSD's class — update and clean notes","Unit 4 – SQL DML: INSERT, UPDATE, DELETE with various conditions","DQL: SELECT with WHERE (=, !=, BETWEEN, IN, LIKE, IS NULL)","ORDER BY, GROUP BY, HAVING — difference between WHERE vs HAVING","Aggregate functions: COUNT(*), SUM, AVG, MIN, MAX","All JOIN types: INNER, LEFT OUTER, RIGHT OUTER, NATURAL, SELF JOIN","Views: CREATE VIEW, WITH CHECK OPTION, dropping views"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: SQL Queries, JOINs, Views",start:"Lec 53-66",dur:"~3h"},{key:"db_neso",label:"Neso DBMS: SQL Complete",start:"Lec 35-50",dur:"~2h"}]}],
+ tip:"SQL JOINs are guaranteed marks. After class, write 6 JOIN queries on Student-Course-Department schema. Seeing actual results makes syntax stick permanently."},
+
+{day:10,date:"Tue, Feb 24",dow:"Tuesday",college:true,ssd:false,phase:1,subjects:["python","dm"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"python",hours:3,
+   topics:["Unit 7 – read(), readline(), readlines() — differences + when to use","write(), writelines() — append (a) vs write (w) mode","tell() and seek() — how the file pointer moves","os module: rename(), remove(), mkdir(), rmdir(), getcwd(), listdir()","Unit 8 – Exception handling: try/except with specific types","Multiple except blocks, else with try, finally — write examples of each"],
+   videos:[{key:"py_cwh",label:"CWH Python: File Handling + Exception Handling",start:"Ch 18-21",dur:"~2.5h"}]},
+  {time:"6–10 PM",label:"After College",subject:"dm",hours:4,
+   topics:["Unit 6 – Graphs: directed vs undirected, degree (in/out for digraphs)","Adjacency matrix vs Adjacency list — pros/cons, when each is better","Path, trail, walk, cycle — exact definitions (examiners test these)","Connectivity: connected components, strongly/weakly connected digraphs","Subgraphs, graph isomorphism — check by degree sequence first","Eulerian circuit/path: Euler's theorem — degree conditions for both"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Graph Theory Basics",start:"Lec 63-72",dur:"~2.5h"}]}],
+ tip:"MS teaches DM today — in the evening, draw the same graph as adjacency matrix AND list. Translation between representations is often tested."},
+
+{day:11,date:"Wed, Feb 25",dow:"Wednesday",college:true,ssd:false,phase:1,subjects:["python","dbms"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"python",hours:3,
+   topics:["Unit 8 – raise statement: manually raise exceptions","Custom exceptions: class StudentError(Exception): pass","Unit 9 – Classes and Objects: class keyword, instantiation, self parameter","__init__() constructor: default vs parameterised — write both","Instance methods, class variables vs instance variables","Modification of object attributes, deletion with del"],
+   videos:[{key:"py_cwh",label:"CWH Python: OOP — Classes, Objects, __init__",start:"Ch 22-25",dur:"~3h"}]},
+  {time:"3:30–7:30 PM",label:"After College (bonus!)",subject:"dbms",hours:4,
+   topics:["Unit 4 – Subqueries: scalar subquery in WHERE, subquery in FROM","Correlated subquery — re-executes for each outer row","Set operations: UNION, UNION ALL, INTERSECT, MINUS","Unit 5 – Transactions: ACID properties (one sentence + banking example each)","Transaction states: active → partially committed → committed / failed → aborted","Concurrency problems: lost update, dirty read, non-repeatable read","Locking: shared (S) lock vs exclusive (X) lock, compatibility matrix"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: Transactions, ACID, Locking",start:"Lec 67-80",dur:"~2.5h"},{key:"db_neso",label:"Neso DBMS: Concurrency Control",start:"Lec 55-65",dur:"~2h"}]}],
+ tip:"Wednesday bonus time. ACID properties = guaranteed 5 marks. Write each property in one sentence + bank transfer example."},
+
+{day:12,date:"Thu, Feb 26",dow:"Thursday",college:true,ssd:true,phase:1,subjects:["dbms","pylab"],
+ ssdNote:"DBMS class 10:30–12:10 with SSD — may cover Transactions or Concurrency. Python Lab 1:50–5:40.",
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"dbms",hours:3,
+   topics:["Quick revision before SSD's class: ACID, locking, transaction states","Two-Phase Locking (2PL): growing phase and shrinking phase","Serializable schedules: conflict serializability, precedence graph — draw one","Is T1:R(A)W(B), T2:R(B)W(A) serializable? Draw the precedence graph","Deadlock detection (wait-for graph) vs prevention strategies"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: 2PL, Serializability, Deadlock",start:"Lec 80-90",dur:"~2h"}]},
+  {time:"6–10 PM",label:"After College",subject:"pylab",hours:4,
+   topics:["OOP programs (reinforce what you did in Python Lab today):","Inheritance: Animal → Dog, Cat with speak() method (polymorphism)","Multi-level: Vehicle → Car → ElectricCar with super()","BankAccount class: deposit, withdraw — raises InsufficientFundsError","SavingsAccount extends BankAccount: add interest_rate, calculate_interest()","File + OOP combined: Student Record System using file storage"],
+   videos:[{key:"py_cwh",label:"CWH Python: OOP — Inheritance, Polymorphism",start:"Ch 25-28",dur:"~2.5h"},{key:"py_apna",label:"Apna College: OOP Lab Programs",start:"OOP Series",dur:"~2h"}]}],
+ tip:"Before SSD's class, draw the precedence graph for T1:R(A)W(B) T2:R(B)W(A). Answering a question in class builds huge credibility."},
+
+{day:13,date:"Fri, Feb 27",dow:"Friday",college:true,ssd:true,phase:1,subjects:["dbms","dm"],
+ ssdNote:"DBMS Lab 10:30–1:00 with SSD — PL/SQL or advanced SQL practicals today.",
+ slots:[
+  {time:"7–10 AM",label:"Before College (PL/SQL Prep)",subject:"dbms",hours:3,
+   topics:["PL/SQL lab prep — write these structures from memory:","Basic PL/SQL block: DECLARE x NUMBER; BEGIN x:=10; DBMS_OUTPUT.PUT_LINE(x); END;","IF-THEN-ELSIF-ELSE and CASE statement syntax","FOR loop and WHILE loop in PL/SQL with working examples","Explicit cursor: DECLARE, OPEN, FETCH, CLOSE loop pattern","BEFORE INSERT trigger: validate salary > 0, raise application_error"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: PL/SQL Basics, Cursors, Triggers",start:"Lec 95-108",dur:"~2h"}]},
+  {time:"3–7 PM",label:"After College",subject:"dm",hours:4,
+   topics:["Unit 6 – Hamiltonian path/cycle: definition, checking strategy","Graph coloring: chromatic number χ(G), greedy coloring algorithm","Planar graphs: Euler's formula V-E+F=2, K4 planar, K5 not — prove why","Rooted trees: depth, height, level, degree, leaf nodes","Binary trees: full vs complete, height-node relationship","Kruskal's Algorithm: sort edges by weight, add if no cycle — trace on 6-node example"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Graph Coloring, Trees, Kruskal's",start:"Lec 73-82",dur:"~2.5h"}]}],
+ tip:"Kruskal's is worth 5–8 marks. Trace it on 3 different graphs. Practice until you can run it in under 3 minutes."},
+
+{day:14,date:"Sat, Feb 28",dow:"Saturday",college:false,ssd:false,phase:1,subjects:["dm","python","dbms"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Morning",subject:"dm",hours:3,
+   topics:["Unit 6 – Dijkstra's Shortest Path Algorithm — PRACTISE 3 TIMES on different graphs","Step: init dist[], relaxation loop, greedy selection of min dist unvisited node","Articulation points and Bi-connected components — definition + find on small graph","Prim's algorithm (vertex-based) for MST — compare with Kruskal's","Huffman coding tree — build from character frequencies","Full DM revision: one bullet per topic on a cheat sheet"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Dijkstra, Prim's, Spanning Trees",start:"Lec 83-90",dur:"~2h"}]},
+  {time:"11 AM–2 PM",label:"Midday",subject:"python",hours:3,
+   topics:["Unit 9 – Polymorphism: method overriding, duck typing in Python","Scope: LEGB rule with examples, global and nonlocal keywords","Module datetime: date.today(), datetime.now(), timedelta operations","RegEx: re.search(), re.match(), re.findall(), re.sub() — 5 patterns","Unit 10 – Modules: import, from...import, import as","Creating your own module: write utils.py, import into main.py"],
+   videos:[{key:"py_cwh",label:"CWH Python: Modules, RegEx, Datetime",start:"Ch 28-32",dur:"~2.5h"}]},
+  {time:"3–5 PM",label:"Afternoon",subject:"dbms",hours:2,
+   topics:["Unit 5 – Database recovery: log-based recovery, undo/redo, WAL rule","Checkpointing: what it is and why it reduces recovery time","Unit 6 – PL/SQL block structure: DECLARE / BEGIN / EXCEPTION / END","Variables and data types: VARCHAR2, NUMBER, DATE, %TYPE, %ROWTYPE"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: Recovery + PL/SQL Intro",start:"Lec 91-98",dur:"~2h"}]}],
+ tip:"Dijkstra's is 5–8 marks. Do it 3 times on paper today — different graph each time. Know every step: init all dist=∞ except source=0, greedily pick min unvisited, relax neighbors."},
+
+{day:15,date:"Sun, Mar 1",dow:"Sunday",college:false,ssd:false,phase:1,subjects:["dm","python","dbms"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Morning",subject:"dm",hours:3,
+   topics:["Phase 1 DM wrap-up — close notes and test yourself:","Write: 5 rules of inference, 4 axioms of a group, 3 properties of equivalence relations","Solve: 2 induction proofs, 3 counting problems, 1 graph coloring, Dijkstra's on new graph","Finalize DM cheat sheet: one card per unit (6 cards total)"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Full Playlist (Revision Run)",start:"All units",dur:"~12h full / 2h today"}]},
+  {time:"11 AM–2 PM",label:"Midday",subject:"python",hours:3,
+   topics:["Unit 11 – NumPy: ndarray creation (array, zeros, ones, arange, linspace)","NumPy indexing, slicing (1D and 2D), shape, reshape, flatten, transpose","NumPy math: add, subtract, dot product, broadcasting rules","Pandas: read_csv(), shape/dtypes/info/describe(), filter rows, groupby().agg()","Matplotlib: line plot, bar chart, scatter plot, histogram — plt.savefig() + show()"],
+   videos:[{key:"py_numpy",label:"freeCodeCamp: NumPy Full Course",start:"Full",dur:"~1h"},{key:"py_cwh",label:"CWH Python: NumPy + Pandas + Matplotlib",start:"Ch 35-38",dur:"~2h"}]},
+  {time:"3–5 PM",label:"Afternoon",subject:"dbms",hours:2,
+   topics:["Unit 6 – PL/SQL: Explicit cursors, FETCH loop pattern","Parameterized cursor — call with different argument values","Triggers: BEFORE/AFTER INSERT/UPDATE/DELETE — write one complete trigger","Stored Procedure vs Function — create one of each","Phase 1 complete — write top 5 unsure topics per subject. Those = Day 16 targets."],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: PL/SQL Cursors + Triggers",start:"Lec 104-115",dur:"~2h"}]}],
+ tip:"End of Phase 1 — 15 days, 3 subjects covered! Tonight: write 3 shaky topics per subject. Those become tomorrow's morning targets. Never leave known gaps unclosed."},
+
+// ╔══════════════ PHASE 2 ═══════════════╗
+{day:16,date:"Mon, Mar 2",dow:"Monday",college:true,ssd:true,phase:2,subjects:["pylab","dbms"],
+ ssdNote:"DBMS class 2:20–3:10 & 4:00–5:40 with SSD — attend and note remaining DBMS topics.",
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"pylab",hours:3,
+   topics:["Python Lab programs — write each from memory (5 min max):","Grade calculator (if-elif), FizzBuzz, prime sieve up to N","List: insertion sort from scratch, find all duplicates, flatten nested list","String: reverse words, count character frequency using dict, check anagram","Recursion: Tower of Hanoi (3 discs), binary search on sorted list"],
+   videos:[{key:"py_cwh",label:"CWH Python: Practice Set Solutions",start:"Practice 1-10",dur:"~2h"},{key:"py_apna",label:"Apna College: Python Lab Programs",start:"Lab Series",dur:"~1.5h"}]},
+  {time:"6–10 PM",label:"After College (SSD)",subject:"dbms",hours:4,
+   topics:["Reinforce SSD's class — finalise all DBMS notes","SQL advanced: ROLLUP, CUBE in GROUP BY (total rows)","NVL(), DECODE(), CASE expressions in Oracle SQL","Correlated subquery: rank students in dept without RANK()","Complete DBMS cheat sheet: all 6 units on 2 sides of one page"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: Advanced SQL",start:"Lec 66-75",dur:"~2h"}]}],
+ tip:"Start Phase 2 strong. Time yourself: if a program takes more than 8 minutes, you're not ready for the lab exam. Target: every standard program in under 5 minutes."},
+
+{day:17,date:"Tue, Mar 3",dow:"Tuesday",college:true,ssd:false,phase:2,subjects:["pylab","dblab"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"pylab",hours:3,
+   topics:["OOP lab programs:","Shape → Circle, Rectangle, Triangle with area() and perimeter()","Abstract class using ABC module: from abc import ABC, abstractmethod","File handling: Library system — add book, search by title, delete by ISBN","Exception + file: validate input while writing to file"],
+   videos:[{key:"py_cwh",label:"CWH Python: OOP Lab Programs",start:"Ch 22-28",dur:"~2h"}]},
+  {time:"6–10 PM",label:"After College",subject:"dblab",hours:4,
+   topics:["DBMS Lab program set — write all from memory:","CREATE TABLE for Student(id PK, name, dept, marks) and Dept(id PK, name, hod)","Verify constraints using user_constraints and user_cons_columns","All 5 JOIN types on Student-Dept schema with meaningful queries","Set operations: UNION, INTERSECT, MINUS — 2 examples each","Aggregate + GROUP BY + HAVING: avg marks per dept WHERE avg > 60"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: SQL Full Practice",start:"Lec 53-66",dur:"~2.5h"}]}],
+ tip:"Build one complete schema (4-5 tables) and practice ALL query types on it. Consistency matters — knowing your data makes queries faster."},
+
+{day:18,date:"Wed, Mar 4",dow:"Wednesday",college:true,ssd:false,phase:2,subjects:["pylab","dblab"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"pylab",hours:3,
+   topics:["NumPy lab programs:","Create 5×5 identity matrix, random matrix, solve linear equations","Array operations: stack (vstack, hstack), split, where(), unique()","Pandas: load CSV, handle missing values (fillna, dropna), export cleaned data","Matplotlib: 2×2 subplot with 4 different chart types in one figure"],
+   videos:[{key:"py_numpy",label:"freeCodeCamp: NumPy/Pandas/Matplotlib",start:"Full",dur:"~1h each"},{key:"py_cwh",label:"CWH Python: Data Science Libraries",start:"Ch 35-38",dur:"~2h"}]},
+  {time:"3:30–7:30 PM",label:"After College (bonus!)",subject:"dblab",hours:4,
+   topics:["PL/SQL programs — write ALL from memory (no reference):","PL/SQL block: print multiplication table of input number","Explicit cursor: fetch all students with marks > 70, print name and grade","Parameterized cursor: fetch employees by department name","BEFORE INSERT trigger: prevent salary below 10000, raise application_error","AFTER UPDATE trigger: log old and new salary to AuditLog table","Stored function: input marks, return letter grade (A/B/C/D/F)","Stored procedure: input dept, output average salary using OUT parameter"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: PL/SQL Complete",start:"Lec 95-120",dur:"~3h"}]}],
+ tip:"Wednesday bonus time — deep PL/SQL day. Write the BEFORE INSERT trigger 3 times: with notes, without notes, timed (target: 4 minutes)."},
+
+{day:19,date:"Thu, Mar 5",dow:"Thursday",college:true,ssd:true,phase:2,subjects:["dblab","pylab"],
+ ssdNote:"DBMS class 10:30–12:10 with SSD + Python Lab 1:50–5:40 — two big sessions today.",
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"dblab",hours:3,
+   topics:["Final DBMS Lab review before SSD's morning class:","Write the entire DBMS lab program set on paper in 45 minutes total","Any blanks = tonight's study target","Make one-page PL/SQL syntax card: variable declaration, cursor pattern, trigger pattern","Assessment: what programs can you write in under 5 minutes?"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: PL/SQL Quick Revision",start:"Lec 95-120",dur:"~1h"}]},
+  {time:"6–10 PM",label:"After College",subject:"pylab",hours:4,
+   topics:["Final Python Lab reinforcement after today's college lab:","Write the complete Python lab set from memory — all 10 categories","Create 'Lab Cheat Sheet': program skeleton (signatures + key lines) for each type","Phase 2 done — labs covered! Start scanning COA Unit 1 topics for tomorrow"],
+   videos:[{key:"py_cwh",label:"CWH Python: Complete Course Revision",start:"Practice Sets",dur:"~2h"}]}],
+ tip:"End of Phase 2. Labs done in college AND at home. Your lab cheat sheet (skeletons only) is your most valuable practical exam tool."},
+
+// ╔══════════════ PHASE 3 ═══════════════╗
+{day:20,date:"Fri, Mar 6",dow:"Friday",college:true,ssd:true,phase:3,subjects:["coa","evs"],
+ ssdNote:"DBMS Lab 10:30–1:00 with SSD — ask any last SQL/DBMS doubts today.",
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"coa",hours:3,
+   topics:["Unit 1 – Boolean Algebra: axioms, laws (same as DM Unit 5 — head start!)","Reduction of Boolean expressions: apply laws step-by-step","Karnaugh Map (4-variable): group 1s in groups of 1,2,4,8 — wrap-around allowed","SOP minimization: 5 K-map practice problems","Half Adder: truth table + circuit (AND for carry, XOR for sum)","Full Adder: truth table + circuit (2 half adders + OR gate)"],
+   videos:[{key:"coa_gs",label:"Gate Smashers COA: Boolean Algebra, K-maps, Adders",start:"Lec 1.1-1.15",dur:"~3h"},{key:"coa_neso",label:"Neso Academy COA: Digital Logic",start:"Lec 1-15",dur:"~2h"}]},
+  {time:"3–7 PM",label:"After College",subject:"evs",hours:4,
+   topics:["Unit 1 – Ecosystem: definition, biotic/abiotic components, food chain/web","Population growth: exponential (J-curve) vs logistic (S-curve), carrying capacity","Unit 2 – Open vs closed ecosystems, species/population/community","Montreal Protocol: why (CFC damage), what (banned substances), result","Unit 3 – Primary vs secondary pollutants: definitions + 5 examples each","SPM, CO, CO2, NOx, SOx: sources, health effects, control measures"],
+   videos:[{key:"evs_gs",label:"EVS Engineering Hindi: Ecology + Pollution",start:"Unit 1-3",dur:"~2h"}]}],
+ tip:"COA Unit 1 Boolean algebra = DM Unit 5 you already studied! Focus on K-maps. Key rule: groups must be rectangular and power-of-2 sized."},
+
+{day:21,date:"Sat, Mar 7",dow:"Saturday",college:false,ssd:false,phase:3,subjects:["coa","evs","soft"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Morning — COA",subject:"coa",hours:3,
+   topics:["Unit 1 – Sequential circuits: RS flip-flop (NOR-based), JK flip-flop, D flip-flop","Master-slave flip-flop: concept — solves racing problem","Decoder (2-to-4), Encoder (4-to-2), Multiplexer (4-to-1) — circuit diagrams","Unit 2 – Byte addressability, Big-Endian vs Little-Endian — store 0x12345678 in both","Word alignment: why misaligned access is slower"],
+   videos:[{key:"coa_gs",label:"Gate Smashers COA: Flip-Flops, ISA, Endianness",start:"Lec 1.16-2.8",dur:"~2.5h"}]},
+  {time:"11 AM–1:30 PM",label:"Midday — EVS",subject:"evs",hours:2.5,
+   topics:["Unit 4 – Greenhouse effect, global warming: mechanism + 5 gases","Acid rain: SO2+H2O → H2SO3, NOx+H2O → HNO3 — effects on ecosystems","Ozone depletion: CFC mechanism (Cl radicals), UV-B effects, signs of healing","Smog: photochemical (NOx+HC+sunlight) vs classical (SO2+fog)"],
+   videos:[{key:"evs_gs",label:"EVS: Air Pollution, Greenhouse, Acid Rain",start:"Unit 4",dur:"~1.5h"}]},
+  {time:"2:30–5 PM",label:"Afternoon — Soft Skills",subject:"soft",hours:2.5,
+   topics:["Unit 1 – Soft skills: definition, significance, interpersonal relationships","Communication models: Shannon-Weaver (sender→channel→receiver) + noise","Barriers to communication: semantic, psychological, physical, cultural","Unit 2 – SWOT analysis: do your own personal SWOT on paper","Goal setting: SMART goals, short-term vs long-term","Motivation: Maslow's hierarchy (5 levels — draw pyramid), Herzberg 2-factor theory"],
+   videos:[{key:"soft_yt",label:"Soft Skills: Communication + Motivation Theories",start:"Unit 1-2",dur:"~1.5h"}]}],
+ tip:"EVS and Soft Skills are full-marks territory — purely conceptual. Learn: definition + 2 examples + control measure for each pollutant. That's all you need."},
+
+{day:22,date:"Sun, Mar 8",dow:"Sunday",college:false,ssd:false,phase:3,subjects:["coa","evs","soft"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Morning — COA",subject:"coa",hours:3,
+   topics:["Unit 2 – Addressing modes: Immediate, Direct, Indirect, Register, Register-Indirect, Indexed, Relative","Make a table: Mode | How EA is computed | Example — 7 rows","Unit 3 – Instruction execution: Fetch-Decode-Execute with PC, IR, MAR, MDR, ALU","Hardwired vs microprogrammed control units","CISC vs RISC: key differences (instruction count, complexity, CPI)"],
+   videos:[{key:"coa_gs",label:"Gate Smashers COA: Addressing Modes, CPU Design",start:"Lec 2.9-3.5",dur:"~3h"},{key:"coa_neso",label:"Neso COA: CPU Organization",start:"Lec 16-28",dur:"~2h"}]},
+  {time:"11 AM–1:30 PM",label:"Midday — EVS",subject:"evs",hours:2.5,
+   topics:["Unit 5 – Water Pollution: sewage, heavy metals (Pb,Hg,Cd,As), pesticides","DO, BOD, COD: what each measures, relationship between DO and BOD","Eutrophication: nutrient → algal bloom → O2 depletion → fish kill — draw cycle","Thermal pollution: power plants, effect on DO, solutions","Water treatment: coagulation, sedimentation, filtration, chlorination"],
+   videos:[{key:"evs_gs",label:"EVS: Water Pollution, BOD, Eutrophication",start:"Unit 5",dur:"~1.5h"}]},
+  {time:"2:30–5 PM",label:"Afternoon — Soft Skills",subject:"soft",hours:2.5,
+   topics:["Unit 3 – Public speaking: eye contact, voice, pause — overcoming nervousness","Group Discussion: initiating, contributing, summarizing — disagree politely","Interview skills: STAR method (Situation-Task-Action-Result)","Unit 4 – Non-verbal communication: posture, gesture, proxemics, eye contact","Positive vs defensive body language — 5 signals each"],
+   videos:[{key:"soft_yt",label:"Soft Skills: GD, Interview, Non-verbal Communication",start:"Unit 3-4",dur:"~1.5h"}]}],
+ tip:"Addressing modes table is 8-10 marks in COA. Build it once, memorise it. For EVS: BOD high = DO low (bacteria consume oxygen). Favourite exam Q."},
+
+{day:23,date:"Mon, Mar 9",dow:"Monday",college:true,ssd:true,phase:3,subjects:["coa","soft"],
+ ssdNote:"DBMS class 2:20–3:10 & 4:00–5:40 with SSD — final theory DBMS classes.",
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"coa",hours:3,
+   topics:["Unit 3 – Pipelining: 5-stage pipeline (IF → ID → EX → MEM → WB) — label each","Pipeline speedup: S = n/(k+n-1) — solve 2 numerical problems","Data hazards: RAW (Read After Write) — the only true hazard","Solutions: data forwarding/bypassing (no stall), pipeline stalls (NOP bubbles)","Control hazards: branch prediction — predict-not-taken vs predict-taken","Memory delays: cache miss causes stall — cycle penalty"],
+   videos:[{key:"coa_gs",label:"Gate Smashers COA: Pipelining + Hazards",start:"Lec 4.1-4.11",dur:"~3h"},{key:"coa_neso",label:"Neso COA: Pipelining",start:"Lec 29-38",dur:"~2h"}]},
+  {time:"6–10 PM",label:"After College (SSD)",subject:"soft",hours:4,
+   topics:["Unit 4 – Personality development: learning agility, adaptability, resilience","Unit 5 – Team dynamics: Tuckman's stages (Forming→Storming→Norming→Performing)","Leadership styles: autocratic, democratic, laissez-faire — pros/cons","Business etiquette: email format, meeting protocol, professional networking","Complete Soft Skills cheat sheet: 1 page, all 5 units"],
+   videos:[{key:"soft_yt",label:"Soft Skills: Team Dynamics, Leadership, Etiquette",start:"Unit 4-5",dur:"~2h"}]}],
+ tip:"After SSD's final DBMS theory class, write a 1-page DBMS summary — everything he covered in 8 classes on one page. Most powerful DBMS revision tool."},
+
+{day:24,date:"Tue, Mar 10",dow:"Tuesday",college:true,ssd:false,phase:3,subjects:["coa","evs"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"coa",hours:3,
+   topics:["Unit 4 – Memory hierarchy: registers→L1→L2→RAM→SSD→HDD (access times)","Cache: direct mapping (mod N), set-associative mapping (k-way)","Hit rate and average access time: T_avg = h×T_cache + (1-h)×T_memory","Virtual memory: demand paging, page table, page fault handling","TLB: how it caches page table entries, effective access time with TLB"],
+   videos:[{key:"coa_gs",label:"Gate Smashers COA: Cache Memory, Virtual Memory",start:"Lec 3.1-3.16",dur:"~3h"},{key:"coa_neso",label:"Neso COA: Memory Organization",start:"Lec 39-52",dur:"~2h"}]},
+  {time:"6–10 PM",label:"After College",subject:"evs",hours:4,
+   topics:["Unit 6 – Land Pollution: sources (agriculture, industry, urban)","Solid waste: municipal, industrial, biomedical, hazardous — classifications","4R principle: Reduce, Reuse, Recycle, Recover — 2 examples each","Sanitary landfill vs open dump vs incineration — compare pros/cons","Unit 7 – Noise Pollution: dB scale (0=threshold, 85=TLV, 120=pain)","Health effects: stress, hypertension, hearing loss, sleep disruption","Control: barriers, acoustic insulation, buffer zones, legal limits"],
+   videos:[{key:"evs_gs",label:"EVS: Land Pollution, Solid Waste, Noise Pollution",start:"Unit 6-7",dur:"~2h"}]}],
+ tip:"Cache hit rate calculation is a favourite COA numerical. T_avg = 0.95×10 + 0.05×100 = 14.5ns (hit rate 95%, cache 10ns, memory 100ns). Practice 3 such problems."},
+
+{day:25,date:"Wed, Mar 11",dow:"Wednesday",college:true,ssd:false,phase:3,subjects:["coa","evs","soft"],ssdNote:null,
+ slots:[
+  {time:"7–10 AM",label:"Before College",subject:"coa",hours:3,
+   topics:["Unit 5 – I/O Organization: Programmed I/O (CPU busy-waits), Interrupt-driven I/O, DMA","Interrupts: vectored vs non-vectored, ISR mechanism, daisy chain priority","Bus structure: address/data/control buses — widths and directions","Bus arbitration: daisy chain, independent request, polling","Parallel Processing: SIMD vector processing concept","Cache coherence problem — snooping-based solution (MSI concept)"],
+   videos:[{key:"coa_gs",label:"Gate Smashers COA: I/O Organization, DMA, Interrupts",start:"Lec 5.1-5.10",dur:"~2.5h"}]},
+  {time:"3:30–7:30 PM",label:"After College (bonus!)",subject:"evs",hours:2,
+   topics:["Full EVS revision in 2 hours — close notes after first scan:","Draw: population growth curves (J and S), eutrophication cycle","Fill: pollutants table — Name | Source | Effect | Control (8 pollutants)","Recall: Montreal Protocol, 4Rs, dB scale, food chain vs food web","Phase 3 done — make COA cheat sheet: 1 page for all 5 units"],
+   videos:[{key:"evs_gs",label:"EVS: Full Revision All Units",start:"All",dur:"~1.5h"}]}],
+ tip:"Wednesday early finish — use it to complete EVS. The pollutants table (name/source/effect/control) = prepared for every EVS question. 8 pollutants × 4 columns."},
+
+// ╔══════════════ REVISION ═══════════════╗
+{day:26,date:"Thu, Mar 12",dow:"Thursday",college:true,ssd:true,phase:4,subjects:["rev"],
+ ssdNote:"DBMS class 10:30–12:10 with SSD + Python Lab 1:50–5:40 — use lab to finalise Python programs.",
+ slots:[
+  {time:"7–10 AM",label:"Before College — Revision 1",subject:"rev",hours:3,
+   topics:["DM closed-book: write 3 induction proofs, Dijkstra's on new graph, 5 counting problems","Python closed-book: Selection Sort, BankAccount class with inheritance, file program","Mark any blanks — those are your evening targets"],
+   videos:[{key:"dm_gs",label:"Gate Smashers DM: Full Playlist Revision",start:"All units",dur:"~2h today"},{key:"py_cwh",label:"CWH Python: Quick Revision",start:"Full",dur:"~1h"}]},
+  {time:"6–10 PM",label:"After College — Revision 2",subject:"rev",hours:4,
+   topics:["DBMS closed-book: normalise table 1NF→BCNF, write 5 SQL queries, PL/SQL block","COA closed-book: solve 2 K-map problems, pipeline hazard diagram, cache hit time calc","EVS + Soft Skills: 5 bullet points per unit from memory — scan cheat sheets to verify","Update all 6 cheat sheets with anything you got wrong today"],
+   videos:[{key:"db_gs",label:"Gate Smashers DBMS: Revision",start:"All",dur:"~2h"},{key:"coa_gs",label:"Gate Smashers COA: Revision",start:"All",dur:"~1.5h"}]}],
+ tip:"Revision = active recall. Close notes, write, draw, solve. If you can produce it without looking, you own it. If you can't — now you know exactly what to fix."},
+
+{day:27,date:"Fri, Mar 13",dow:"Friday",college:true,ssd:true,phase:4,subjects:["rev"],
+ ssdNote:"DBMS Lab 10:30–1:00 with SSD — final lab session! Ask any remaining questions.",
+ slots:[
+  {time:"7–10 AM",label:"Before College — Final Revision",subject:"rev",hours:3,
+   topics:["Scan all 6 cheat sheets (10 min each)","DM: logic rules, Dijkstra steps, Kruskal steps — say them out loud","Python: trace a recursive function, OOP hierarchy mentally","DBMS: ACID properties, 2PL, normalisation steps — recite to yourself","COA: pipeline stages, K-map grouping rule, addressing modes table","EVS+SS: pollutants table, Maslow's 5 levels — can you recall without looking?"],
+   videos:[]},
+  {time:"3–6 PM",label:"After College — Wind Down",subject:"rev",hours:3,
+   topics:["No new topics — revision complete","Read cheat sheets one final time (casual, no stress)","Prepare exam materials: hall ticket, ID card, stationery","Eat well, hydrate, sleep by 10 PM","Brain consolidates all learning during deep sleep — non-negotiable"],
+   videos:[]}],
+ tip:"You've studied 7 hrs/day for 27 days across 6 subjects. Tonight: sleep well. Tomorrow: trust what you know. 70%+ is already in the bag — just execute."},
+];
+
+const FILTERS=[
+  {id:"all",  label:"All 27 Days"},
+  {id:"1",    label:"Phase 1 — DM+PY+DB"},
+  {id:"2",    label:"Phase 2 — Labs"},
+  {id:"3",    label:"Phase 3 — COA+EVS+SS"},
+  {id:"4",    label:"Revision"},
+  {id:"free", label:"Free Days"},
+  {id:"ssd",  label:"★ SSD Days"},
+];
+
+/* ── Helper: total topics in a day ─────────────────────────────── */
+function dayTotalTopics(d){return d.slots.reduce((a,sl)=>a+sl.topics.length,0);}
+function dayDoneTopics(d,topicDone){
+  return d.slots.reduce((a,sl,si)=>
+    a+sl.topics.filter((_,ti)=>topicDone[`${d.day}-${si}-${ti}`]).length,0);
+}
+
+/* ── Main Component ─────────────────────────────────────────────── */
+function Planner(){
+  const [dayDone, setDayDone]=useState({});
+  const [topicDone, setTopicDone]=useState({});
+  const [openDays, setOpenDays]=useState({});
+  const [filter, setFilter]=useState("all");
+  const [ready, setReady]=useState(false);
+  const [saveStatus, setSaveStatus]=useState("");
+
+  // Load from localStorage
+  useEffect(()=>{
+    try{
+      const dd=localStorage.getItem("mca-day-done");
+      const td=localStorage.getItem("mca-topic-done");
+      if(dd) setDayDone(JSON.parse(dd));
+      if(td) setTopicDone(JSON.parse(td));
+    }catch(_){}
+    setReady(true);
+  },[]);
+
+  // Auto-save
+  useEffect(()=>{
+    if(!ready) return;
+    try{
+      localStorage.setItem("mca-day-done",JSON.stringify(dayDone));
+      localStorage.setItem("mca-topic-done",JSON.stringify(topicDone));
+      setSaveStatus("saved");
+      setTimeout(()=>setSaveStatus(""),1800);
+    }catch(_){setSaveStatus("error");}
+  },[dayDone,topicDone,ready]);
+
+  const startDate=new Date("2026-02-15");
+  const today=new Date();
+  const todayDay=Math.min(27,Math.max(1,Math.floor((today-startDate)/86400000)+1));
+
+  // Overall progress (by topics)
+  const totalTopics=PLAN.reduce((a,d)=>a+dayTotalTopics(d),0);
+  const doneTopics=PLAN.reduce((a,d)=>a+dayDoneTopics(d,topicDone),0);
+  const pct=Math.round((doneTopics/totalTopics)*100);
+
+  const filtered=PLAN.filter(d=>{
+    if(filter==="all") return true;
+    if(["1","2","3","4"].includes(filter)) return d.phase===Number(filter);
+    if(filter==="free") return !d.college;
+    if(filter==="ssd") return d.ssd;
+    return true;
+  });
+
+  const phaseStats=[1,2,3,4].map(p=>{
+    const days=PLAN.filter(d=>d.phase===p);
+    const tot=days.reduce((a,d)=>a+dayTotalTopics(d),0);
+    const fin=days.reduce((a,d)=>a+dayDoneTopics(d,topicDone),0);
+    return{...PM[p],total:tot,fin};
+  });
+
+  const toggleTopic=(day,si,ti)=>{
+    const key=`${day}-${si}-${ti}`;
+    setTopicDone(p=>({...p,[key]:!p[key]}));
+  };
+
+  const toggleDayDone=(day)=>{
+    setDayDone(p=>({...p,[day]:!p[day]}));
+  };
+
+  const resetAll=()=>{
+    if(!confirm("Reset ALL progress? This cannot be undone.")) return;
+    setDayDone({});
+    setTopicDone({});
+  };
+
+  if(!ready) return(
+    <div style={{minHeight:"100vh",background:"#0b0d12",display:"flex",flexDirection:"column",
+      alignItems:"center",justifyContent:"center",gap:14,color:"#475569",fontFamily:"'Courier New',monospace"}}>
+      <div style={{fontSize:32}}>📚</div>
+      <div style={{fontSize:12,letterSpacing:3}}>LOADING YOUR PROGRESS…</div>
+    </div>
+  );
+
+  return(
+  <div style={{minHeight:"100vh",background:"#0b0d12",color:"#e2e8f0",
+    fontFamily:"'Courier New',monospace",padding:"18px 12px"}}>
+    <div style={{maxWidth:920,margin:"0 auto"}}>
+
+      {/* ── Header ── */}
+      <div style={{marginBottom:20}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8,marginBottom:4}}>
+          <div style={{fontSize:9,letterSpacing:4,color:"#334155",textTransform:"uppercase"}}>KGEC · MCA Sem I · MAKAUT · 2026</div>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            {saveStatus&&<span style={{fontSize:9,padding:"2px 8px",borderRadius:12,
+              background:saveStatus==="saved"?"rgba(74,222,128,0.10)":"rgba(239,68,68,0.10)",
+              color:saveStatus==="saved"?"#4ade80":"#f87171",
+              border:`1px solid ${saveStatus==="saved"?"rgba(74,222,128,0.2)":"rgba(239,68,68,0.2)"}`}}>
+              {saveStatus==="saved"?"✓ Saved":"⚠ Error"}</span>}
+            <button onClick={resetAll} style={{fontSize:9,padding:"3px 10px",borderRadius:12,cursor:"pointer",
+              fontFamily:"inherit",background:"rgba(239,68,68,0.08)",border:"1px solid rgba(239,68,68,0.2)",color:"#f87171"}}>
+              ↺ Reset</button>
+          </div>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:10}}>
+          <div>
+            <h1 style={{margin:"0 0 3px",fontSize:21,fontWeight:700,color:"#f1f5f9"}}>📚 27-Day MCA Study Plan</h1>
+            <div style={{fontSize:11,color:"#475569"}}>Feb 15 → Mar 13 &nbsp;·&nbsp; Per-topic checkboxes &nbsp;·&nbsp; YouTube links &nbsp;·&nbsp; ★ = SSD</div>
+          </div>
+          <div style={{textAlign:"right"}}>
+            <div style={{fontSize:28,fontWeight:700,color:"#4ade80",lineHeight:1}}>{pct}%</div>
+            <div style={{fontSize:10,color:"#64748b"}}>{doneTopics}/{totalTopics} topics</div>
+          </div>
+        </div>
+        <div style={{background:"#1a1f2e",borderRadius:4,height:5,marginTop:12,overflow:"hidden"}}>
+          <div style={{height:"100%",width:`${pct}%`,background:"linear-gradient(90deg,#c084fc,#60a5fa,#4ade80,#fb923c)",transition:"width .4s"}}/>
+        </div>
+      </div>
+
+      {/* ── Phase cards ── */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:7,marginBottom:14}}>
+        {phaseStats.map(p=>(
+          <div key={p.label} style={{background:"#111520",border:`1px solid ${p.color}22`,borderRadius:8,padding:"9px 12px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
+              <span style={{fontSize:9,fontWeight:700,color:p.color,textTransform:"uppercase",letterSpacing:1}}>{p.label}</span>
+              <span style={{fontSize:9,color:"#475569"}}>{p.days}</span>
+            </div>
+            <div style={{fontSize:10,color:"#94a3b8",marginBottom:5}}>{p.desc}</div>
+            <div style={{background:"#0b0d12",borderRadius:2,height:3,overflow:"hidden"}}>
+              <div style={{height:"100%",width:`${p.total?Math.round((p.fin/p.total)*100):0}%`,background:p.color,transition:"width .3s"}}/>
+            </div>
+            <div style={{fontSize:9,color:"#334155",marginTop:2}}>{p.fin}/{p.total} topics · {p.range}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Filters ── */}
+      <div style={{display:"flex",flexWrap:"wrap",gap:5,marginBottom:12}}>
+        {FILTERS.map(f=>(
+          <button key={f.id} onClick={()=>setFilter(f.id)} style={{
+            fontSize:10,padding:"4px 11px",borderRadius:20,cursor:"pointer",fontFamily:"inherit",
+            border:`1px solid ${filter===f.id?"#60a5fa":"#1e2430"}`,
+            background:filter===f.id?"rgba(96,165,250,0.14)":"#111520",
+            color:filter===f.id?"#60a5fa":"#475569",transition:"all .15s"}}>
+            {f.label}</button>
+        ))}
+      </div>
+
+      {/* ── Subject legend ── */}
+      <div style={{display:"flex",flexWrap:"wrap",gap:5,marginBottom:14}}>
+        {Object.entries(S).map(([k,v])=>(
+          <span key={k} style={{fontSize:8,fontWeight:700,padding:"2px 7px",borderRadius:3,
+            background:v.bg,border:`1px solid ${v.border}`,color:v.color,textTransform:"uppercase",letterSpacing:1}}>
+            {v.label}</span>
+        ))}
+      </div>
+
+      {/* ── Day cards ── */}
+      <div style={{display:"flex",flexDirection:"column",gap:7}}>
+        {filtered.map(d=>{
+          const isOpen=openDays[d.day];
+          const isDayDone=dayDone[d.day];
+          const isToday=d.day===todayDay;
+          const p=PM[d.phase];
+          const ms=S[d.subjects[0]];
+          const totT=dayTotalTopics(d);
+          const donT=dayDoneTopics(d,topicDone);
+          const dayPct=totT?Math.round((donT/totT)*100):0;
+
+          return(
+          <div key={d.day} style={{
+            background:isDayDone?"#0d1015":"#111520",
+            border:`1px solid ${isToday&&!isDayDone?"#fbbf24":isDayDone?"rgba(74,222,128,0.18)":ms.border}`,
+            borderRadius:9,overflow:"hidden",opacity:isDayDone?0.55:1,transition:"all .2s"}}>
+
+            {/* Card header */}
+            <div onClick={()=>setOpenDays(prev=>({...prev,[d.day]:!prev[d.day]}))}
+              style={{display:"flex",alignItems:"center",gap:9,padding:"10px 13px",cursor:"pointer"}}>
+              {/* Day bubble */}
+              <div style={{width:38,height:38,borderRadius:7,background:ms.bg,border:`1px solid ${ms.border}`,
+                display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                <div style={{fontSize:7,color:ms.color,fontWeight:700}}>DAY</div>
+                <div style={{fontSize:15,fontWeight:700,color:ms.color,lineHeight:1}}>{d.day}</div>
+              </div>
+              {/* Info */}
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4,marginBottom:2}}>
+                  <span style={{fontSize:7,fontWeight:700,padding:"2px 5px",borderRadius:3,
+                    background:`${p.color}18`,color:p.color,textTransform:"uppercase",letterSpacing:1}}>{p.label}</span>
+                  {d.subjects.map(sk=>(
+                    <span key={sk} style={{fontSize:7,fontWeight:700,padding:"2px 5px",borderRadius:3,
+                      background:S[sk].bg,color:S[sk].color,border:`1px solid ${S[sk].border}`,textTransform:"uppercase"}}>{S[sk].short}</span>
+                  ))}
+                  {d.college&&<span style={{fontSize:7,padding:"2px 5px",borderRadius:3,background:"rgba(100,116,139,0.12)",color:"#64748b"}}>🏫</span>}
+                  {d.ssd&&<span style={{fontSize:7,fontWeight:700,padding:"2px 5px",borderRadius:3,background:"rgba(251,191,36,0.12)",color:"#fbbf24"}}>★ SSD</span>}
+                  {!d.college&&<span style={{fontSize:7,padding:"2px 5px",borderRadius:3,background:"rgba(74,222,128,0.10)",color:"#4ade80"}}>🏠</span>}
+                  {isToday&&!isDayDone&&<span style={{fontSize:7,fontWeight:700,padding:"2px 5px",borderRadius:3,background:"rgba(96,165,250,0.15)",color:"#60a5fa"}}>▶ TODAY</span>}
+                  <span style={{fontSize:9,color:"#334155"}}>{d.date}</span>
+                </div>
+                {/* Progress bar for topics */}
+                <div style={{display:"flex",alignItems:"center",gap:6}}>
+                  <div style={{flex:1,background:"#0b0d12",borderRadius:2,height:3,overflow:"hidden"}}>
+                    <div style={{height:"100%",width:`${dayPct}%`,background:ms.color,transition:"width .3s"}}/>
+                  </div>
+                  <span style={{fontSize:9,color:ms.color,flexShrink:0}}>{donT}/{totT}</span>
+                </div>
+              </div>
+              {/* Day-done checkbox */}
+              <div onClick={e=>{e.stopPropagation();toggleDayDone(d.day);}} style={{
+                width:22,height:22,borderRadius:5,cursor:"pointer",flexShrink:0,
+                border:`1.5px solid ${isDayDone?"#4ade80":"#1e2d3d"}`,
+                background:isDayDone?"rgba(74,222,128,0.14)":"transparent",
+                display:"flex",alignItems:"center",justifyContent:"center",transition:"all .15s"}}>
+                {isDayDone&&<span style={{fontSize:12,color:"#4ade80"}}>✓</span>}
+              </div>
+              <span style={{color:"#1e2d3d",fontSize:11,transform:isOpen?"rotate(180deg)":"none",
+                display:"inline-block",transition:"transform .2s",flexShrink:0}}>▾</span>
+            </div>
+
+            {/* Expanded content */}
+            {isOpen&&(
+            <div style={{padding:"0 13px 14px",borderTop:`1px solid ${ms.border}`}}>
+
+              {/* SSD note */}
+              {d.ssd&&d.ssdNote&&(
+                <div style={{margin:"10px 0 6px",background:"rgba(251,191,36,0.07)",
+                  border:"1px solid rgba(251,191,36,0.22)",borderRadius:6,padding:"7px 11px"}}>
+                  <span style={{fontSize:8,fontWeight:700,color:"#fbbf24",letterSpacing:1}}>★ SSD CLASS: </span>
+                  <span style={{fontSize:11,color:"#d4a847"}}>{d.ssdNote}</span>
+                </div>
+              )}
+
+              {/* College schedule */}
+              {d.college&&COL_SCH[d.dow]&&(
+                <div style={{margin:"6px 0",background:"rgba(71,85,105,0.08)",
+                  border:"1px solid rgba(71,85,105,0.18)",borderRadius:6,padding:"7px 11px"}}>
+                  <div style={{fontSize:8,fontWeight:700,color:"#475569",letterSpacing:1,marginBottom:3}}>
+                    🏫 TODAY'S TIMETABLE ({d.dow.toUpperCase()})
+                  </div>
+                  <div style={{display:"flex",flexWrap:"wrap",gap:"3px 14px"}}>
+                    {COL_SCH[d.dow].map((c,i)=>(
+                      <span key={i} style={{fontSize:10,color:c.includes("★")?"#fbbf24":"#64748b"}}>{c}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Study slots */}
+              {d.slots.map((slot,si)=>{
+                const sv=S[slot.subject];
+                const slotTot=slot.topics.length;
+                const slotDon=slot.topics.filter((_,ti)=>topicDone[`${d.day}-${si}-${ti}`]).length;
+                return(
+                <div key={si} style={{marginTop:8,background:"#0d0f14",
+                  border:`1px solid ${sv.border}`,borderRadius:7,overflow:"hidden"}}>
+
+                  {/* Slot header */}
+                  <div style={{display:"flex",alignItems:"center",gap:8,padding:"7px 11px",
+                    background:sv.bg,borderBottom:`1px solid ${sv.border}`}}>
+                    <span style={{fontSize:8,fontWeight:700,color:sv.color,textTransform:"uppercase",letterSpacing:1}}>{sv.short}</span>
+                    <span style={{fontSize:11,fontWeight:600,color:sv.color}}>{slot.label}</span>
+                    <span style={{fontSize:10,color:sv.color,opacity:.65}}>{slot.time}</span>
+                    <span style={{fontSize:10,color:sv.color,opacity:.5,marginLeft:"auto"}}>{slot.hours}h</span>
+                    <span style={{fontSize:10,color:sv.color,opacity:.7,marginLeft:8}}>{slotDon}/{slotTot} ✓</span>
+                  </div>
+
+                  {/* Topics with checkboxes */}
+                  <div style={{padding:"6px 11px"}}>
+                    {slot.topics.map((t,ti)=>{
+                      const tKey=`${d.day}-${si}-${ti}`;
+                      const tDone=topicDone[tKey];
+                      return(
+                      <div key={ti} onClick={()=>toggleTopic(d.day,si,ti)}
+                        style={{display:"flex",alignItems:"flex-start",gap:8,padding:"5px 4px",
+                          borderBottom:ti<slot.topics.length-1?"1px solid rgba(255,255,255,0.04)":"none",
+                          cursor:"pointer",borderRadius:4,transition:"background .15s"}}
+                        onMouseEnter={e=>e.currentTarget.style.background="rgba(255,255,255,0.03)"}
+                        onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                        {/* Checkbox */}
+                        <div style={{width:15,height:15,borderRadius:3,flexShrink:0,marginTop:1,
+                          border:`1.5px solid ${tDone?sv.color:"rgba(255,255,255,0.12)"}`,
+                          background:tDone?`${sv.color}22`:"transparent",
+                          display:"flex",alignItems:"center",justifyContent:"center",transition:"all .15s"}}>
+                          {tDone&&<span style={{fontSize:9,color:sv.color}}>✓</span>}
+                        </div>
+                        <span style={{fontSize:11,color:tDone?"#475569":"#94a3b8",
+                          textDecoration:tDone?"line-through":"none",lineHeight:1.55,transition:"all .15s"}}>{t}</span>
+                      </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* YouTube Videos */}
+                  {slot.videos&&slot.videos.length>0&&(
+                  <div style={{padding:"6px 11px 10px",borderTop:`1px solid rgba(255,255,255,0.05)`}}>
+                    <div style={{fontSize:8,fontWeight:700,color:"#ef4444",letterSpacing:1,marginBottom:5}}>
+                      ▶ WATCH — {slot.hours}h AVAILABLE
+                    </div>
+                    <div style={{display:"flex",flexDirection:"column",gap:5}}>
+                      {slot.videos.map((v,vi)=>{
+                        const info=VID[v.key];
+                        if(!info) return null;
+                        const langCol=info.lang.includes("Hindi")?"#fb923c":"#60a5fa";
+                        return(
+                        <a key={vi} href={info.url} target="_blank" rel="noopener noreferrer"
+                          style={{display:"flex",alignItems:"center",gap:8,padding:"6px 10px",
+                            background:"rgba(239,68,68,0.06)",border:"1px solid rgba(239,68,68,0.15)",
+                            borderRadius:6,textDecoration:"none",cursor:"pointer",transition:"all .15s"}}
+                          onMouseEnter={e=>e.currentTarget.style.background="rgba(239,68,68,0.12)"}
+                          onMouseLeave={e=>e.currentTarget.style.background="rgba(239,68,68,0.06)"}>
+                          <span style={{fontSize:14,flexShrink:0}}>▶</span>
+                          <div style={{flex:1,minWidth:0}}>
+                            <div style={{fontSize:11,color:"#f1f5f9",fontWeight:600,lineHeight:1.3}}>{v.label}</div>
+                            <div style={{display:"flex",gap:8,marginTop:2,flexWrap:"wrap"}}>
+                              <span style={{fontSize:9,color:"#64748b"}}>{info.ch}</span>
+                              <span style={{fontSize:9,color:langCol}}>{info.lang}</span>
+                              {v.start&&<span style={{fontSize:9,color:"#475569"}}>{v.start}</span>}
+                              <span style={{fontSize:9,color:"#4ade80",fontWeight:700}}>{v.dur}</span>
+                            </div>
+                          </div>
+                          <span style={{fontSize:9,color:"#334155",flexShrink:0}}>↗</span>
+                        </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  )}
+                </div>
+                );
+              })}
+
+              {/* Study tip */}
+              <div style={{marginTop:8,background:"rgba(251,191,36,0.05)",
+                border:"1px solid rgba(251,191,36,0.16)",borderRadius:6,padding:"8px 11px"}}>
+                <div style={{fontSize:8,fontWeight:700,color:"#fbbf24",letterSpacing:1,marginBottom:2}}>💡 STUDY TIP</div>
+                <div style={{fontSize:11,color:"#d4a847",lineHeight:1.6}}>{d.tip}</div>
+              </div>
+            </div>
+            )}
+          </div>
+          );
+        })}
+      </div>
+
+      {/* ── Footer ── */}
+      <div style={{marginTop:22,padding:"14px 18px",background:"#111520",borderRadius:9,border:"1px solid #1a1f2e"}}>
+        <div style={{fontSize:9,color:"#334155",letterSpacing:2,textTransform:"uppercase",marginBottom:10}}>
+          Phase Strategy · Video Sources
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:10,marginBottom:12}}>
+          {[
+            {p:"Phase 1 (Days 1–15)",d:"Rotate: DM → Python → DBMS daily. Hardest topics in morning slot.",c:"#c084fc"},
+            {p:"Phase 2 (Days 16–19)",d:"Home lab practice. College Thu/Fri labs already scheduled.",c:"#4ade80"},
+            {p:"Phase 3 (Days 20–25)",d:"COA (3h) + EVS (2h) + Soft Skills (2h). Both scoring subjects.",c:"#fb923c"},
+            {p:"Revision (Days 26–27)",d:"Active recall only. Close notes, write from memory, fix gaps.",c:"#fbbf24"},
+          ].map(r=>(
+            <div key={r.p} style={{borderLeft:`2px solid ${r.c}`,paddingLeft:9}}>
+              <div style={{fontSize:9,fontWeight:700,color:r.c}}>{r.p}</div>
+              <div style={{fontSize:10,color:"#475569",marginTop:2,lineHeight:1.5}}>{r.d}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{borderTop:"1px solid #1a1f2e",paddingTop:10}}>
+          <div style={{fontSize:9,color:"#334155",marginBottom:6}}>📺 PRIMARY VIDEO SOURCES</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:"4px 20px"}}>
+            {[
+              {label:"Gate Smashers — DM, DBMS, COA (Hindi)",url:null,col:"#c084fc"},
+              {label:"CodeWithHarry — Python (Hindi)",url:null,col:"#4ade80"},
+              {label:"Neso Academy — DBMS, COA (English)",url:null,col:"#60a5fa"},
+              {label:"freeCodeCamp — NumPy/Pandas (English)",url:null,col:"#fb923c"},
+              {label:"🟠 Hindi preferred — all Gate Smashers links",url:null,col:"#fbbf24"},
+              {label:"Click any ▶ card in a day to open YouTube",url:null,col:"#94a3b8"},
+            ].map((item,i)=>(
+              <div key={i} style={{fontSize:10,color:item.col}}>{item.label}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  );
+}
+
+const root=ReactDOM.createRoot(document.getElementById('root'));
+root.render(<Planner/>);
+</script>
+</body>
+</html>
